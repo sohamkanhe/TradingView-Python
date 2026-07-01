@@ -11,18 +11,18 @@ CORS(app)
 # The file where your trades will be saved automatically
 EXCEL_FILE = "TradingView_Live_Trades.csv"
 
-def append_to_excel(trade_data):
+def append_to_excel_fast(trade_data):
     file_exists = os.path.isfile(EXCEL_FILE)
     
-    # Open the file in 'append' mode ('a') so it adds to the bottom without overwriting
+    # mode='a' opens the file at the very end. O(1) Time Complexity.
     with open(EXCEL_FILE, mode='a', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
         
-        # Write headers if the file is brand new
+        # Write headers ONLY if the file is brand new
         if not file_exists:
             writer.writerow(['Trade ID', 'Action', 'Type', 'Date/Time', 'Price', 'Contracts', 'Net PnL', 'Return', 'Timestamp Captured'])
         
-        # Write the new trade row
+        # Instantly drop the new trade at the bottom
         writer.writerow([
             trade_data.get('id', 'N/A'),
             trade_data.get('action', 'N/A'),
@@ -32,7 +32,7 @@ def append_to_excel(trade_data):
             trade_data.get('size', 'N/A'),
             trade_data.get('netPnl', 'N/A'),
             trade_data.get('returnPct', 'N/A'),
-            datetime.now().strftime("%Y-%m-%d %H:%M:%S") # Adds a timestamp of exactly when it hit your computer
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S") 
         ])
 
 @app.route('/webhook', methods=['POST'])
@@ -40,18 +40,18 @@ def receive_trade():
     try:
         # Get the JSON data sent from the Chrome Extension
         trade_data = request.json
-        print(f"✅ Captured: #{trade_data.get('id')} [{trade_data.get('action')} {trade_data.get('type')}] | Price: {trade_data.get('price')}")
+        print(f"⚡ FAST CAPTURE: #{trade_data.get('id')} [{trade_data.get('action')} {trade_data.get('type')}] | Price: {trade_data.get('price')}")
         
-        # Save it to the Excel/CSV file
-        append_to_excel(trade_data)
+        # Append to the bottom of the Excel/CSV file
+        append_to_excel_fast(trade_data)
         
-        return jsonify({"status": "success", "message": "Trade saved to Excel"}), 200
+        return jsonify({"status": "success", "message": "Trade appended rapidly to Excel"}), 200
     except Exception as e:
         print(f"❌ Error saving trade: {e}")
         return jsonify({"status": "error", "message": str(e)}), 500
 
 if __name__ == '__main__':
     print("🚀 Local Trade Server running on http://127.0.0.1:5000")
-    print(f"📂 Trades will be saved to: {os.path.abspath(EXCEL_FILE)}")
-    print("Waiting for signals from TradingView...")
+    print(f"📂 Trades will be appended rapidly to: {os.path.abspath(EXCEL_FILE)}")
+    print("Waiting for fast signals from TradingView...")
     app.run(port=5000)
