@@ -19,16 +19,21 @@ def append_to_excel_fast(trade_data):
         with open(EXCEL_FILE, mode='a', newline='', encoding='utf-8') as file:
             writer = csv.writer(file)
             if not file_exists:
-                writer.writerow(['Trade ID', 'Action', 'Type', 'Date/Time', 'Price', 'Contracts', 'Net PnL', 'Return', 'Timestamp Captured'])
+                writer.writerow(['Trade ID', 'Action', 'Type', 'Date/Time', 'Signal', 'Price', 'Contracts', 'Net PnL', 'Return', 'Favorable Excursion', 'Adverse Excursion', 'Cumulative PnL', 'Duration (bars)', 'Timestamp Captured'])
             writer.writerow([
                 trade_data.get('id', 'N/A'),
                 trade_data.get('action', 'N/A'),
                 trade_data.get('type', 'N/A'),
                 trade_data.get('datetime', 'N/A'),
+                trade_data.get('signal', 'N/A'),
                 trade_data.get('price', 'N/A'),
                 trade_data.get('size', 'N/A'),
                 trade_data.get('netPnl', 'N/A'),
                 trade_data.get('returnPct', 'N/A'),
+                trade_data.get('favExcursion', 'N/A'),
+                trade_data.get('advExcursion', 'N/A'),
+                trade_data.get('cumulativePnl', 'N/A'),
+                trade_data.get('duration', 'N/A'),
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             ])
 
